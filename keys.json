@@ -1,0 +1,13 @@
+{
+  "global": {
+    "f11": "fullscreen.toggle",
+    "ctrl-shift-y": "mod.open:space-swap",
+    "alt-shift-m": "mod.open:timeline-toggle"
+  },
+  "layout:Prometheus": {
+    "ctrl-shift-m": "prometheus-glyphs.markdown",
+    "ctrl-shift-b": "prometheus-glyphs.index",
+    "ctrl-shift-a": "prometheus-glyphs.lapd",
+    "ctrl-shift-d": "prometheus-glyphs.dock"
+  }
+}

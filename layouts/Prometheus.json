@@ -1,0 +1,443 @@
+{
+  "id": "root",
+  "type": "column",
+  "titlebar": "none",
+  "traffic_lights": [
+    -100,
+    -100
+  ],
+  "preview": "layouts/Prometheus.svg",
+  "options": {
+    "markdown": {
+      "kind": "choice",
+      "label": "Markdown panel",
+      "description": "Which mod the MD key shows in the side panel. md-review comes with this layout; markdown-panel is the maker's own build, used only if you have it.",
+      "default": "md-review",
+      "choices": [
+        {
+          "value": "md-review",
+          "label": "md-review"
+        },
+        {
+          "value": "markdown-panel",
+          "label": "markdown-panel"
+        }
+      ],
+      "set": {
+        "md-review": {
+          "markdown": {
+            "hidden": false
+          },
+          "markdown-local": {
+            "hidden": true
+          }
+        },
+        "markdown-panel": {
+          "markdown": {
+            "hidden": true
+          },
+          "markdown-local": {
+            "hidden": false
+          }
+        }
+      }
+    },
+    "palette": {
+      "kind": "choice",
+      "label": "Command palette",
+      "description": "What the PROMETHEUS wordmark opens. palette-nav is a copy of Herdr's palette with Ctrl+N / Ctrl+P, used only if you have it.",
+      "default": "herdr",
+      "choices": [
+        {
+          "value": "herdr",
+          "label": "Herdr's palette"
+        },
+        {
+          "value": "palette-nav",
+          "label": "palette-nav"
+        }
+      ]
+    },
+    "usage_limits": {
+      "kind": "switch",
+      "label": "Usage limits",
+      "description": "The agents' usage limits beside the touch wall (usage-limits mod).",
+      "default": true,
+      "set": {
+        "on": {
+          "usage-limits": {
+            "hidden": false
+          }
+        },
+        "off": {
+          "usage-limits": {
+            "hidden": true
+          }
+        }
+      }
+    },
+    "skillsgate": {
+      "kind": "switch",
+      "label": "Skills key",
+      "description": "The SKILLS key and its side panel (skillsgate mod).",
+      "default": true
+    },
+    "timeline": {
+      "kind": "switch",
+      "label": "Timeline key",
+      "description": "The TIMELINE key: your prompts beside the agent (over9k-prompts and timeline-toggle mods).",
+      "default": true
+    },
+    "claude_restart": {
+      "kind": "switch",
+      "label": "Claude restart",
+      "description": "A pill that offers to restart Claude Code sessions after Claude Code updates itself, and to bring them back after a reboot (claude-restart mod). It restarts nothing until you click it.",
+      "default": true
+    }
+  },
+  "theme": "Prometheus",
+  "padding": 14,
+  "gap": 12,
+  "background": {
+    "image": "mods/prometheus-orrery/art/orrery.png",
+    "fit": "cover"
+  },
+  "ui_font": "Jura",
+  "terminal_padding": [
+    16,
+    12
+  ],
+  "terminal_opacity": 0.88,
+  "colors": {
+    "accent": "#7fe9ff",
+    "background": "#04070c",
+    "canvas": "#04070c",
+    "chrome": "#060b12",
+    "surface": "#08111a",
+    "popover": "#08111a",
+    "border": "#16323d",
+    "input": "#2a6276",
+    "selected": "#0d2129",
+    "hover": "#0a1820"
+  },
+  "children": [
+    {
+      "id": "middle",
+      "type": "row",
+      "size": {
+        "weight": 1
+      },
+      "gap": 12,
+      "resizable": false,
+      "children": [
+        {
+          "id": "sidebar",
+          "type": "column",
+          "size": {
+            "px": 330
+          },
+          "min": 260,
+          "max": 480,
+          "resizable": true,
+          "background": "#060b12cc",
+          "border": {
+            "width": 1,
+            "color": "#16323d"
+          },
+          "radius": 14,
+          "children": [
+            {
+              "id": "spaces",
+              "type": "block",
+              "size": {
+                "weight": 1.15
+              },
+              "window_drag": true,
+              "content": {
+                "mod": "prometheus-orrery"
+              }
+            },
+            {
+              "id": "agents-docked",
+              "type": "block",
+              "size": {
+                "weight": 1
+              },
+              "min": 140,
+              "hidden": true,
+              "content": {
+                "mod": "prometheus-hypersleep"
+              }
+            }
+          ]
+        },
+        {
+          "id": "work-body",
+          "type": "row",
+          "size": {
+            "weight": 1
+          },
+          "gap": 12,
+          "floating": [
+            {
+              "id": "alert",
+              "content": {
+                "mod": "prometheus-alert"
+              },
+              "edge": "top",
+              "align": "center"
+            }
+          ],
+          "children": [
+            {
+              "id": "main",
+              "type": "block",
+              "content": {
+                "tab": "active",
+                "pane": {
+                  "gap": 12,
+                  "radius": 12,
+                  "background": "#04070c00",
+                  "border": {
+                    "width": 1,
+                    "color": "#16323d"
+                  },
+                  "focus": {
+                    "width": 1,
+                    "color": "#7fe9ff99"
+                  },
+                  "header": {
+                    "content": {
+                      "mod": "prometheus-pane"
+                    },
+                    "height": 28,
+                    "position": "top",
+                    "reveal": "always"
+                  },
+                  "lone": true,
+                  "veil": 0.3
+                }
+              }
+            },
+            {
+              "id": "panel",
+              "type": "column",
+              "size": {
+                "px": 368
+              },
+              "min": 280,
+              "hidden": true,
+              "background": "#060b12cc",
+              "border": {
+                "width": 1,
+                "color": "#16323d"
+              },
+              "radius": 14,
+              "padding": 6,
+              "children": [
+                {
+                  "id": "panel-head",
+                  "type": "block",
+                  "size": {
+                    "px": 28
+                  },
+                  "content": {
+                    "mod": "panel-head",
+                    "props": {
+                      "look": "prometheus"
+                    }
+                  }
+                },
+                {
+                  "id": "panel-body",
+                  "type": "stack",
+                  "active": "files",
+                  "children": [
+                    {
+                      "id": "files",
+                      "type": "block",
+                      "content": {
+                        "mod": "files"
+                      }
+                    },
+                    {
+                      "id": "changes",
+                      "type": "block",
+                      "content": {
+                        "mod": "changes"
+                      }
+                    },
+                    {
+                      "id": "markdown",
+                      "type": "block",
+                      "content": {
+                        "mod": "md-review"
+                      }
+                    },
+                    {
+                      "id": "markdown-local",
+                      "type": "block",
+                      "hidden": true,
+                      "content": {
+                        "mod": "markdown-panel"
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "skillsgate-panel",
+              "type": "column",
+              "size": {
+                "px": 400
+              },
+              "min": 380,
+              "max": 720,
+              "hidden": true,
+              "children": [
+                {
+                  "id": "skillsgate",
+                  "type": "block",
+                  "content": {
+                    "mod": "skillsgate"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "monitor",
+          "type": "column",
+          "size": {
+            "px": 330
+          },
+          "min": 240,
+          "max": 520,
+          "background": "#060b12cc",
+          "border": {
+            "width": 1,
+            "color": "#16323d"
+          },
+          "radius": 14,
+          "children": [
+            {
+              "id": "agents",
+              "type": "block",
+              "size": {
+                "weight": 1
+              },
+              "min": 140,
+              "content": {
+                "mod": "prometheus-hypersleep"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bottom",
+      "type": "row",
+      "size": {
+        "px": 60
+      },
+      "gap": 12,
+      "resizable": false,
+      "children": [
+        {
+          "id": "tabs",
+          "type": "block",
+          "size": {
+            "weight": 1
+          },
+          "window_drag": true,
+          "background": "#060b12cc",
+          "border": {
+            "width": 1,
+            "color": "#16323d"
+          },
+          "radius": 14,
+          "padding": [
+            0,
+            12
+          ],
+          "content": {
+            "mod": "prometheus-glyphs"
+          }
+        },
+        {
+          "id": "usage-limits",
+          "type": "block",
+          "size": {
+            "px": 1000
+          },
+          "min": 130,
+          "background": "#060b12cc",
+          "border": {
+            "width": 1,
+            "color": "#16323d"
+          },
+          "radius": 14,
+          "padding": [
+            0,
+            16
+          ],
+          "content": {
+            "mod": "usage-limits",
+            "props": {
+              "look": "prometheus",
+              "scale": 1.5,
+              "panelScale": 1.82,
+              "hiddenWindows": [
+                "claude:weekly_scoped:Fable"
+              ]
+            }
+          },
+          "hidden": true
+        }
+      ]
+    }
+  ],
+  "floating": [
+    {
+      "id": "focus-dim",
+      "content": {
+        "mod": "focus-dim"
+      },
+      "edge": "bottom",
+      "align": "end"
+    },
+    {
+      "id": "space-swap",
+      "content": {
+        "mod": "space-swap"
+      },
+      "edge": "bottom",
+      "align": "end"
+    },
+    {
+      "id": "fullscreen",
+      "content": {
+        "mod": "fullscreen"
+      },
+      "edge": "bottom",
+      "align": "start"
+    },
+    {
+      "id": "claude-restart",
+      "content": {
+        "mod": "claude-restart",
+        "props": {
+          "look": "prometheus"
+        }
+      },
+      "edge": "top",
+      "align": "center"
+    }
+  ],
+  "link_handlers": [
+    "link-router"
+  ]
+}
