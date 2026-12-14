@@ -91,6 +91,15 @@ const timelineOn = () => {
   return Boolean(f?.tab && panes().some((p) => p.tab === f.tab && p.mod === "over9k-prompts"));
 };
 
+// The Questions window (the questions mod: what Claude asked in passing). Its key lights while the
+// window is up and counts the open questions; the mod keeps both in shared state.
+const questionsOn = () => shared("questions.shown") === true;
+const questionsLabel = () => {
+  const n = Number(shared("questions.open")) || 0;
+  return n ? `QUESTIONS ${n}` : "QUESTIONS";
+};
+const toggleQuestions = () => run("mod.open", { name: "questions" });
+
 export default class PrometheusGlyphs extends View {
   init(_props, cx) {
     this.tabdrag = new TabDrag(8); // dragging tabs to reorder them (tabdrag.js)
@@ -236,6 +245,7 @@ export default class PrometheusGlyphs extends View {
       .when(Boolean(skillsgate) && addOn("skillsgate"), (el) => el.child(this.key("panel-skillsgate", "SKILLS",
         () => run("layout.toggle", { id: "skillsgate-panel" }), !skillsgate.hidden)))
       .when(addOn("timeline"), (el) => el.child(this.key("panel-timeline", "TIMELINE", () => run("mod.open", { name: "timeline-toggle" }), timelineOn())))
+      .when(addOn("questions"), (el) => el.child(this.key("questions", questionsLabel(), toggleQuestions, questionsOn())))
       .when(mode !== "stacked", (el) => el.child(lapdKey()))
       .when(Boolean(find(root, "agents-docked")), (el) => el.child(this.key("dock", "STACK", switchDock, mode === "stacked")));
   }

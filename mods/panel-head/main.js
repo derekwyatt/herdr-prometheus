@@ -1,6 +1,7 @@
 // Header strip for the docked side panel (the layout's "panel" column: files, diff, Markdown), drawn
 // like the terminal panes' strips so the panel reads as one more pane. props.look: "vk" (vk-pane's
-// housing and keycaps) or "prometheus" (prometheus-pane's hairlines and round keys).
+// housing and keycaps), "prometheus" (prometheus-pane's hairlines and round keys) or
+// "bladerunner2099" (bladerunner2099-pane's steel rail, cloth label and round keys).
 //   ● MARKDOWN |||||||||||||||||||||||||||||||||||  [full] [zoom] [x]
 // Keys, right to left as on a terminal pane (the two split keys have no meaning here):
 //   close  hides the panel (first giving back a zoomed width)
@@ -9,7 +10,7 @@
 // While this strip is shown it says so in shared "panel-head.layout" (the layout's name), and
 // markdown-panel leaves its own maximize and close icons out.
 
-import { View, div, svg } from "gpui-kit";
+import { View, div, svg, image } from "gpui-kit";
 import { h_flex } from "gpui-base";
 import { run, props, layout, shared, setShared, nextCommand } from "herdr";
 
@@ -104,7 +105,7 @@ export default class PanelHead extends View {
   }
 
   render() {
-    const look = props()?.look === "prometheus" ? "prometheus" : "vk";
+    const look = ["prometheus", "bladerunner2099"].includes(props()?.look) ? props().look : "vk";
     const root = layout(), active = find(root, "panel-body")?.active ?? "";
     const name = shared("layout") ?? "";
     if (shared("panel-head.layout") !== name) setShared("panel-head.layout", name);
@@ -134,6 +135,30 @@ export default class PanelHead extends View {
         .when(showZoom, (el) => el.child(btn("ph-zoom", zoomed ? "zoom-out" : "zoom", zoom, zoomed)))
         .child(btn("ph-close", "close", close))
         .child(cross());
+    }
+
+    if (look === "bladerunner2099") {
+      // As bladerunner2099-pane: a scraped steel rail, the title on a torn strip of cloth, a
+      // perforated strip, round bakelite keys.
+      const B = { umber: "#1f1711", umberHi: "#2a1f17", edge: "#4a3a2a", cream: "#f1e6c8", creamDim: "#b8a684", sun: "#ffb23e",
+        red: "#ff4a36", brass: "#c9a24a", brassDim: "#7d6126", cloth: "#3a2c20", well: "#0e0a07" };
+      const round = (id, icon, action, on = false, danger = false) => div().id(id).w(22).h(22).flex_none().flex().items_center().justify_center()
+        .rounded(11).bg(on ? "#3a2408" : B.umberHi).border(1).border_color(on ? B.sun : B.brassDim).cursor_pointer()
+        .hover((s) => s.bg(on ? "#4a2e0c" : "#35281d").border_color(danger ? B.red : on ? B.sun : B.brass))
+        .on_click((_e, cx) => { cx.stop_propagation(); action(); cx.notify(); })
+        .child(svg(`mods/bladerunner2099-pane/icons/${icon}.svg`).w(11).h(11).text_color(on ? B.sun : B.creamDim));
+      return sized(h_flex().id("panel-head").relative().size_full().px(8).gap(8).items_center().overflow_hidden()
+        .bg(B.umber).border_b(1).border_color(B.edge))
+        .child(image("mods/bladerunner2099-header/art/rail.png").absolute().top(0).left(0).w(1800).h(30).opacity(0.8))
+        .child(h_flex().flex_shrink(1).min_w(0).h(20).items_center()
+          .child(div().flex_shrink(1).min_w(0).h(20).pl(8).pr(3).flex().items_center().bg(B.cloth)
+            .child(div().truncate().font_family("Big Shoulders").font_weight(700).text_size(13.5).line_height(1).text_color(B.cream).child(title)))
+          .child(svg("mods/bladerunner2099-header/tex/frayed.svg").flex_none().w(17).h(20).text_color(B.cloth)))
+        .child(h_flex().flex_1().min_w(0).h(10).overflow_hidden().items_center()
+          .children(Array.from({ length: 70 }, () => div().w(3).h(3).flex_none().mr(5).rounded(2).bg(B.well))))
+        .when(showFull, (el) => el.child(round("ph-full", "full", full, isFull)))
+        .when(showZoom, (el) => el.child(round("ph-zoom", zoomed ? "zoom-out" : "zoom", zoom, zoomed)))
+        .child(round("ph-close", "close", close, false, true));
     }
 
     const key = (id, icon, action, on = false, danger = false) => div().id(id).w(22).h(20).flex_none().flex().items_center().justify_center()

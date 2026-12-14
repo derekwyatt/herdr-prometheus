@@ -15,6 +15,6 @@ This package carries these mods and fonts from other people, each under its own 
 Versions taken on 2026-12-10: herdr-md-review `1609a35`, herdr-over9k `2fde4a4`,
 herdr-usage-limits `862bff4`, skillsgate `7c0ff92`.
 
-Everything else (the `prometheus-*` mods, `panel-head`, `focus-dim`, `fullscreen`,
+Everything else (the `prometheus-*` mods, `panel-head`, `focus-dim`, `questions`, `fullscreen`,
 `space-swap`, `claude-restart`, `timeline-toggle`, `link-router`, the layout and the theme)
 is this package's own, under the MIT licence in [LICENSE](LICENSE).
