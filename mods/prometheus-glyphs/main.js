@@ -10,7 +10,7 @@
 // (prometheus-boot) the first time the layout shows in an app run.
 
 import { View, div, svg } from "gpui-kit";
-import { h_flex, v_flex } from "gpui-base";
+import { h_flex, v_flex, ScrollHandle } from "gpui-base";
 import { spaces, panes, run, openOverlay, shared, setShared, layout, layoutOptions, nextCommand, focused } from "herdr";
 import { TabDrag } from "./tabdrag.js";
 
@@ -103,6 +103,7 @@ const toggleQuestions = () => run("mod.open", { name: "questions" });
 export default class PrometheusGlyphs extends View {
   init(_props, cx) {
     this.tabdrag = new TabDrag(8); // dragging tabs to reorder them (tabdrag.js)
+    this.scroll = ScrollHandle.new(); // keeps the shown tab in view as you cycle (as the shipped `tabs` does)
     this.panels = JSON.parse(localStorage.getItem("panels") ?? "{}");
     // Local change: each space remembers how wide you dragged each panel ({ space: { panel: px } }).
     try { this.sizes = JSON.parse(localStorage.getItem("panel-sizes") ?? "{}"); } catch { this.sizes = {}; }
@@ -181,6 +182,13 @@ export default class PrometheusGlyphs extends View {
     const space = spaces().find((p) => p.active);
     const shown = this.tabdrag.arrange(space?.tabs ?? []);
     const ps = panes();
+    // Scroll the row so the shown tab stays in view when it changes (tab.next/prev, a click, a move).
+    const active = shown.findIndex((c) => c.active);
+    if (shown[active]?.id !== this.selected || active !== this.selectedIndex) {
+      this.selected = shown[active]?.id; this.selectedIndex = active;
+      if (active >= 0) this.scroll.scroll_to_item(active);
+    }
+    const reveal = (_size, cx) => { if (active >= 0) { this.scroll.scroll_to_item(active); cx.notify(); } };
 
     const pad = (c, i) => {
       const program = ps.find((p) => p.tab === c.id && p.program?.agent)?.program ?? ps.find((p) => p.tab === c.id)?.program;
@@ -193,6 +201,8 @@ export default class PrometheusGlyphs extends View {
         .border(1).border_color(blocked ? C.magenta : lit ? ahex(C.cyan, 0.55) : C.stoneHi)
         .bg(blocked ? C.magentaBg : lit ? "#0d2129" : C.stone)
         .cursor_pointer().hover((s) => s.border_color(blocked ? C.magenta : C.lineHi))
+        // A rename or status mark on this or an earlier tab can push the shown one out.
+        .when(i <= active, (el) => el.on_size_change(reveal))
         .when(blocked, (el) => el.loop("opacity", draw(`pulse:${c.id}`, () => ({ from: 0.35, to: 1, period: rint(700, 1000) }))))
         .on_mouse_down("left", (e, cx) => this.tabdrag.press(c, shown, e, cx))
         .on_window_mouse_move((e) => this.tabdrag.see(c.id, e))
@@ -224,7 +234,8 @@ export default class PrometheusGlyphs extends View {
       .child(this.key("side-index", "◐ ORRERY", () => toggleSide("index"), sides.index))
       // Stacked, HYP.SL lives in the left column, so its key moves left beside ORRERY's.
       .when(mode === "stacked", (el) => el.child(lapdKey()))
-      .child(h_flex().id("tab-scroll").flex_1().min_w(0).items_center().gap(8).overflow_x_scrollbar()
+      .child(h_flex().id("tab-scroll").flex_1().min_w(0).items_center().gap(8).overflow_x_scrollbar().track_scroll(this.scroll)
+          .on_size_change(reveal)
           // A press on a tab starts a drag; moves and the release are followed window-wide (tabdrag.js).
           .on_window_mouse_move((e, cx) => this.tabdrag.move(e, cx))
           .on_window_mouse_up("left", (_e, cx) => this.tabdrag.release(cx))
